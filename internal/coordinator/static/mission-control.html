@@ -7,6 +7,7 @@
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
+  --font-scale:1;
   --bg:#0b0e14;--bg2:#111620;--bg3:#171d2a;--bg4:#1d2535;
   --border:#242d3d;--border2:#2e3a50;
   --text:#c8d1e0;--text2:#8892a6;--text3:#5c6578;
@@ -30,7 +31,12 @@ header{
 .header-top{display:flex;align-items:center;justify-content:space-between;padding:12px 0 0}
 header h1{font-size:17px;font-weight:700;color:#fff;letter-spacing:-.3px}
 header h1 span{color:var(--blue);font-weight:400;margin-left:6px;font-size:14px}
+.header-right{display:flex;align-items:center;gap:20px}
 .header-meta{display:flex;align-items:center;gap:16px;font-size:12px;color:var(--text2)}
+.font-controls{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text2)}
+.font-btn{background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:4px 8px;border-radius:var(--radius-sm);cursor:pointer;font-size:14px;font-weight:600;transition:all .15s;line-height:1}
+.font-btn:hover{background:var(--bg4);border-color:var(--blue);color:var(--blue)}
+#font-size-display{min-width:35px;text-align:center}
 .header-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:4px}
 
 .space-nav{display:flex;gap:0;padding:8px 0 0;overflow-x:auto}
@@ -484,9 +490,16 @@ header h1 span{color:var(--blue);font-weight:400;margin-left:6px;font-size:14px}
 <header>
   <div class="header-top">
     <h1><a href="/" style="color:inherit;text-decoration:none">Mission Control</a></h1>
-    <div class="header-meta">
-      <span id="agent-count"></span>
-      <span id="last-update"></span>
+    <div class="header-right">
+      <div class="header-meta">
+        <span id="agent-count"></span>
+        <span id="last-update"></span>
+      </div>
+      <div class="font-controls">
+        <button id="font-minus" class="font-btn" title="Decrease font size">−</button>
+        <span id="font-size-display">14px</span>
+        <button id="font-plus" class="font-btn" title="Increase font size">+</button>
+      </div>
     </div>
   </div>
   <nav class="space-nav" id="space-nav"></nav>
@@ -1753,6 +1766,42 @@ function renderFreeText(text){
   h += '</div>';
   return h;
 }
+
+(function initFontControls(){
+  var currentScale = 100;
+  var minScale = 70;
+  var maxScale = 150;
+  var fontDisplay = document.getElementById('font-size-display');
+  var minusBtn = document.getElementById('font-minus');
+  var plusBtn = document.getElementById('font-plus');
+  var page = document.getElementById('page');
+
+  function setFontScale(scale){
+    if (scale < minScale || scale > maxScale) return;
+    currentScale = scale;
+    var zoomValue = scale / 100;
+    page.style.zoom = zoomValue;
+    fontDisplay.textContent = scale + '%';
+    localStorage.setItem('missionControlFontScale', scale);
+  }
+
+  if (minusBtn && plusBtn) {
+    minusBtn.addEventListener('click', function(){
+      setFontScale(currentScale - 10);
+    });
+
+    plusBtn.addEventListener('click', function(){
+      setFontScale(currentScale + 10);
+    });
+  }
+
+  var saved = localStorage.getItem('missionControlFontScale');
+  if (saved) {
+    setFontScale(parseInt(saved));
+  } else {
+    fontDisplay.textContent = '100%';
+  }
+})();
 </script>
 </body>
 </html>
